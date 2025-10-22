@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7XPay - Área do Cliente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 4px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 0.75rem;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .form-section {
+            display: none;
+        }
+        
+        .form-section.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            display: none;
+            margin-top: 1rem;
+        }
+        
+        .spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .demo-credentials {
+            background: #fff3cd;
+            color: #856404;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+        
+        .demo-credentials h4 {
+            margin-bottom: 0.5rem;
+            color: #856404;
+        }
+        
+        .demo-credentials p {
+            margin: 0.25rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">7XPay</div>
+        <div class="subtitle">Área do Cliente</div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('login')">Entrar</button>
+            <button class="tab" onclick="showTab('register')">Cadastrar</button>
+        </div>
+        
+        <div class="alert" id="alert"></div>
+        
+        <!-- Login Form -->
+        <div id="login" class="form-section active">
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginSenha">Senha</label>
+                    <input type="password" id="loginSenha" name="senha" required>
+                </div>
+                
+                <button type="submit" class="btn" id="loginBtn">Entrar</button>
+                
+                <div class="loading" id="loginLoading">
+                    <div class="spinner"></div>
+                    Fazendo login...
+                </div>
+            </form>
+            
+            <div class="demo-credentials">
+                <h4>🎯 Contas de Demonstração:</h4>
+                <p><strong>Email:</strong> joao.silva@email.com</p>
+                <p><strong>Senha:</strong> 123456</p>
+                <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #ddd;">
+                <p><strong>Email:</strong> maria.santos@email.com</p>
+                <p><strong>Senha:</strong> 123456</p>
+            </div>
+        </div>
+        
+        <!-- Register Form -->
+        <div id="register" class="form-section">
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerNome">Nome Completo</label>
+                    <input type="text" id="registerNome" name="nome" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerSenha">Senha</label>
+                    <input type="password" id="registerSenha" name="senha" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerCpf">CPF (opcional)</label>
+                    <input type="text" id="registerCpf" name="cpf" placeholder="000.000.000-00">
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerTelefone">Telefone (opcional)</label>
+                    <input type="tel" id="registerTelefone" name="telefone" placeholder="(00) 00000-0000">
+                </div>
+                
+                <button type="submit" class="btn" id="registerBtn">Criar Conta</button>
+                
+                <div class="loading" id="registerLoading">
+                    <div class="spinner"></div>
+                    Criando conta...
+                </div>
+            </form>
+        </div>
+        
+        <div class="info-box">
+            💡 Acesse sua conta para gerenciar transações, visualizar extratos e acompanhar seu saldo em tempo real.
+        </div>
+    </div>
+    
+    <script>
+        // Verificar se já está logado
+        window.addEventListener('load', async function() {
+            try {
+                const response = await fetch('/api/cliente/check-session');
+                const data = await response.json();
+                
+                if (data.success && data.logged_in) {
+                    window.location.href = '/dashboard.html';
+                }
+            } catch (error) {
+                console.log('Não logado');
+            }
+        });
+        
+        // Navegação entre abas
+        function showTab(tabName) {
+            // Atualizar botões
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Atualizar seções
+            document.querySelectorAll('.form-section').forEach(section => section.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            // Limpar alertas
+            hideAlert();
+        }
+        
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            const loginBtn = document.getElementById('loginBtn');
+            const loading = document.getElementById('loginLoading');
+            
+            loginBtn.disabled = true;
+            loading.style.display = 'block';
+            hideAlert();
+            
+            try {
+                const response = await fetch('/api/cliente/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Login realizado com sucesso! Redirecionando...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/dashboard.html';
+                    }, 1500);
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Erro de conexão. Tente novamente.', 'error');
+            } finally {
+                loginBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+        
+        // Registro
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            const registerBtn = document.getElementById('registerBtn');
+            const loading = document.getElementById('registerLoading');
+            
+            registerBtn.disabled = true;
+            loading.style.display = 'block';
+            hideAlert();
+            
+            try {
+                const response = await fetch('/api/cliente/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Conta criada com sucesso! Faça login para continuar.', 'success');
+                    this.reset();
+                    setTimeout(() => {
+                        showTab('login');
+                        document.querySelector('.tab').click();
+                    }, 2000);
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Erro de conexão. Tente novamente.', 'error');
+            } finally {
+                registerBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+        
+        // Funções de alerta
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert ${type}`;
+            alert.style.display = 'block';
+        }
+        
+        function hideAlert() {
+            document.getElementById('alert').style.display = 'none';
+        }
+        
+        // Formatação de CPF
+        document.getElementById('registerCpf').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            value = value.replace(/(\d{3})(\d)/, '$1.$2');
+            value = value.replace(/(\d{3})(\d)/, '$1.$2');
+            value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            e.target.value = value;
+        });
+        
+        // Formatação de telefone
+        document.getElementById('registerTelefone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            value = value.replace(/(\d{2})(\d)/, '($1) $2');
+            value = value.replace(/(\d{5})(\d)/, '$1-$2');
+            e.target.value = value;
+        });
+    </script>
+</body>
+</html>
